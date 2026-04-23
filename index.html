@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recluse School — Nightreign Magic Cocktail Quiz</title>
+  <style>
+    :root{
+      --bg:#0b0f16;
+      --panel:#121a27;
+      --panel2:#0f1521;
+      --text:#e7eefc;
+      --muted:#9fb0cf;
+      --accent:#7aa2ff;
+      --good:#46d39a;
+      --bad:#ff6b7a;
+      --ring:#2a3b5f;
+
+      --magic:#6aa9ff;
+      --fire:#ff7a55;
+      --lightning:#9cff6a;
+      --holy:#ffcf58;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 20% 10%, #101a33 0%, var(--bg) 55%);
+      color:var(--text);
+    }
+    header{
+      padding:18px 16px;
+      border-bottom:1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent);
+      position:sticky; top:0; backdrop-filter: blur(8px);
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:0 12px;}
+    .titleRow{display:flex; gap:12px; align-items:baseline; justify-content:space-between; flex-wrap:wrap;}
+    h1{font-size:18px;margin:0;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:12px}
+    main{padding:18px 0 40px;}
+    .grid{display:grid; grid-template-columns: 1.2fr .8fr; gap:14px;}
+    @media (max-width:860px){.grid{grid-template-columns:1fr;}}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:16px;
+      padding:14px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+    .card h2{margin:0 0 10px;font-size:14px;color:#dbe7ff}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.08);
+      color:var(--muted);
+      font-size:12px;
+    }
+    .btn{
+      appearance:none; border:none;
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      background: rgba(122,162,255,0.18);
+      border:1px solid rgba(122,162,255,0.35);
+      color:var(--text);
+      font-weight:600;
+      transition:.12s transform ease, .12s filter ease, .12s background ease;
+    }
+    .btn:hover{filter:brightness(1.07)}
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.10);
+      color: var(--text);
+      font-weight:600;
+    }
+    .btn.danger{
+      background: rgba(255,107,122,0.16);
+      border:1px solid rgba(255,107,122,0.35);
+    }
+    .toggle{
+      display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);
+      user-select:none;
+    }
+    input[type="checkbox"]{transform: translateY(1px);}
+    .questionBox{
+      background: rgba(0,0,0,0.18);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:14px;
+      padding:14px;
+    }
+    .qTitle{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+    .qTitle strong{font-size:14px}
+    .modeBadge{
+      font-size:11px;
+      color:var(--muted);
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.05);
+      padding:6px 8px;
+      border-radius:999px;
+    }
+    .combo{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0 10px;
+    }
+    .orb{
+      width:34px; height:34px; border-radius:999px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,0.20);
+      font-weight:800;
+      letter-spacing:.4px;
+    }
+    .orb.magic{outline:2px solid rgba(106,169,255,0.35)}
+    .orb.fire{outline:2px solid rgba(255,122,85,0.35)}
+    .orb.lightning{outline:2px solid rgba(156,255,106,0.30)}
+    .orb.holy{outline:2px solid rgba(255,207,88,0.30)}
+    .orb span{font-size:12px; opacity:.95}
+
+    .affLabel{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.10);
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+    }
+    .answers{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    @media (max-width:560px){.answers{grid-template-columns:1fr;}}
+    .choice{
+      text-align:left;
+      padding:12px;
+      border-radius:14px;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      transition: .12s transform ease, .12s background ease, .12s border ease;
+      min-height: 56px;
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .choice:hover{transform: translateY(-1px); background: rgba(255,255,255,0.06);}
+    .choice small{color:var(--muted); line-height:1.25}
+    .choice.correct{border-color: rgba(70,211,154,0.55); background: rgba(70,211,154,0.10);}
+    .choice.wrong{border-color: rgba(255,107,122,0.55); background: rgba(255,107,122,0.10);}
+    .feedback{
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.18);
+      display:none;
+    }
+    .feedback.show{display:block;}
+    .feedback.good{border-color: rgba(70,211,154,0.35);}
+    .feedback.bad{border-color: rgba(255,107,122,0.35);}
+    .feedback p{margin:6px 0 0; color:var(--muted); line-height:1.35; white-space:pre-wrap}
+    .feedback .line{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;}
+    .kpi{display:grid; gap:10px;}
+    .kpiBox{
+      background: rgba(0,0,0,0.18);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:14px;
+      padding:12px;
+    }
+    .kpiBox .big{font-size:20px; font-weight:800}
+    .kpiBox .lbl{font-size:12px; color:var(--muted)}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.08);
+    }
+    th,td{padding:10px 10px; border-bottom:1px solid rgba(255,255,255,0.06); vertical-align:top;}
+    th{color:#dbe7ff; text-align:left; background: rgba(255,255,255,0.04);}
+    tr:last-child td{border-bottom:none;}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .tiny{font-size:11px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="titleRow">
+      <div>
+        <h1>Recluse School — Magic Cocktail Quiz (Nightreign)</h1>
+        <div class="sub">Quiz yourself on combinations ⇄ spells ⇄ effects. Saves progress locally.</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="newBtn">New Question</button>
+        <button class="btn danger" id="resetBtn" title="Clears saved stats">Reset Stats</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Quiz</h2>
+
+        <div class="row" style="justify-content:space-between; gap:12px;">
+          <div class="row">
+            <span class="pill">Mode:</span>
+            <select id="modeSel" class="pill" style="background:rgba(255,255,255,0.05); color:var(--text); border:1px solid rgba(255,255,255,0.10); padding:8px 10px; border-radius:12px;">
+              <option value="combo_to_spell">Combination → Spell</option>
+              <option value="spell_to_effect">Spell → Effect</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+
+          <label class="toggle"><input type="checkbox" id="hardChk"> Hard mode (hide affinity labels)</label>
+          <label class="toggle"><input type="checkbox" id="fourChk"> 4 choices (harder)</label>
+        </div>
+
+        <div class="questionBox" style="margin-top:12px;">
+          <div class="qTitle">
+            <strong id="prompt">—</strong>
+            <span class="modeBadge" id="modeBadge">—</span>
+          </div>
+
+          <div class="combo" id="comboRow"></div>
+          <div class="row" id="affRow" style="margin-top:4px;"></div>
+
+          <div class="answers" id="answers"></div>
+
+          <div class="feedback" id="feedback">
+            <div id="feedbackHead" style="font-weight:800;"></div>
+            <p id="feedbackBody"></p>
+            <div class="line">
+              <button class="btn" id="revealBtn">Reveal / Next</button>
+              <button class="btn ghost" id="retryBtn">Retry This</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tiny" style="margin-top:10px;">
+          Tip: In “Spell → Effect”, the answers are short paraphrases of the longer in-game text you pasted.
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Stats</h2>
+        <div class="kpi">
+          <div class="kpiBox">
+            <div class="big" id="kpiAcc">—</div>
+            <div class="lbl">Accuracy</div>
+          </div>
+          <div class="kpiBox">
+            <div class="big" id="kpiStreak">—</div>
+            <div class="lbl">Streak</div>
+          </div>
+          <div class="kpiBox">
+            <div class="big" id="kpiSeen">—</div>
+            <div class="lbl">Questions answered</div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:14px;">Per-spell performance</h2>
+        <div class="tiny" style="margin-bottom:8px;">Lower accuracy spells = what you should drill.</div>
+        <div style="overflow:auto; max-height: 420px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Spell</th>
+                <th class="mono">Combo</th>
+                <th>Correct</th>
+                <th>Seen</th>
+                <th>Acc</th>
+              </tr>
+            </thead>
+            <tbody id="scoreTable"></tbody>
+          </table>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  const spells = [
+    { id:"pure_magic", name:"Pure Magic", combo:["Magic","Magic","Magic"],
+      blurb:"Tracking wisp that detonates on contact.",
+      desc:"Enwreathe enemy in a magic kernel that periodically bursts and spins, dealing damage for some time." },
+    { id:"pure_fire", name:"Pure Fire", combo:["Fire","Fire","Fire"],
+      blurb:"Fire AoE that burns an area for a while.",
+      desc:"Throw a whirlwind of flame. Flame spreads across a small area upon contact, and burns for some time." },
+    { id:"pure_lightning", name:"Pure Lightning", combo:["Lightning","Lightning","Lightning"],
+      blurb:"Bloodhound’s Step style dodge (in lightning).",
+      desc:"Enwreathe oneself in lightning, bolstering dodging actions." },
+    { id:"pure_holy", name:"Pure Holy", combo:["Holy","Holy","Holy"],
+      blurb:"Divine Shield: poise + damage negation up.",
+      desc:"Enwreathe oneself in holy light, bolstering poise and increasing damage negation." },
+    { id:"ice_storm", name:"Ice Storm", combo:["Magic","Lightning","Holy"],
+      blurb:"Freeze AoE + ice armor invulnerability.",
+      desc:"Create cold storm with area effect and retreat inside ice block, gaining invulnerability." },
+    { id:"auto_parry", name:"Auto-Parry", combo:["Holy","Lightning","Lightning"],
+      blurb:"Automatically parries attacks briefly.",
+      desc:"Weave a layer of lightning that parries enemy attacks for a short time." },
+    { id:"hp_fp_fire_spray", name:"HP & FP Fire Spray", combo:["Magic","Fire","Holy"],
+      blurb:"Mixed breath: damages enemies; heals allies HP & FP.",
+      desc:"Spew a mixed affinity breath that inflicts damage upon enemies, and restores HP and FP of allies within contact." },
+    { id:"lightning_bolt", name:"Lightning Bolt", combo:["Fire","Lightning","Holy"],
+      blurb:"Lightning rod; delayed explosion after thrusting it into terrain.",
+      desc:"Create lightning rod and thrust forward into terrain. White lightning strikes rod after a short delay." },
+    { id:"warming_stone", name:"Warming Stone", combo:["Holy","Holy","Fire"],
+      blurb:"Buff allies (max HP + ailment gauge help); lowers enemy max HP nearby.",
+      desc:"Raise a torch for a limited time that raises max HP and reduces status ailment gauge buildup for nearby allies, and lowers max HP of nearby enemies." },
+    { id:"infinite_fp", name:"Infinite FP", combo:["Holy","Magic","Magic"],
+      blurb:"No FP cost for you + allies briefly (magic veil).",
+      desc:"Cover nearby area with a magic veil, fully conserving FP for self and allies for a short time." },
+    { id:"sword_slash", name:"Sword Slash", combo:["Lightning","Lightning","Magic"],
+      blurb:"Carian-slicer-like conjured blade slash (hold to move).",
+      desc:"Execute broad forward slash with magic blade. Hold to move with sword drawn." },
+    { id:"lightning_teleport", name:"Lightning Teleport", combo:["Fire","Fire","Lightning"],
+      blurb:"Fire Blinkbolt: barrel forward; lightning rains / pops nearby.",
+      desc:"Become fireball and barrel forward, raining lightning on nearby foes." },
+    { id:"gravity_well", name:"Gravity Well", combo:["Magic","Fire","Lightning"],
+      blurb:"Gravity orb pulls enemies inward, expands, then explodes hard.",
+      desc:"Conjure frontwards exploding gravity orb. Gravity orb pulls enemies inward, expands, and explodes, inflicting heavy damage." },
+    { id:"fire_wisp", name:"Fire Wisp", combo:["Magic","Fire","Fire"],
+      blurb:"Homing wraith flame that pursues a target, dealing damage.",
+      desc:"Launch a wraith flame that pursues enemies." },
+  ];
+
+  const E = (id)=>document.getElementById(id);
+  const norm = (combo)=>combo.slice().sort().join("+");
+  const colorClass = (e)=>{
+    const k=e.toLowerCase();
+    if(k==="magic") return "magic";
+    if(k==="fire") return "fire";
+    if(k==="lightning") return "lightning";
+    if(k==="holy") return "holy";
+    return "";
+  };
+  const shortLetter = (e)=>({Magic:"M",Fire:"F",Lightning:"L",Holy:"H"}[e]||"?");
+
+  const bySig = new Map();
+  for(const s of spells){
+    const sig = norm(s.combo);
+    if(!bySig.has(sig)) bySig.set(sig, s);
+  }
+  const deck = Array.from(bySig.values());
+
+  const KEY="recluse_school_v1";
+  const freshStats = ()=>{
+    const per={};
+    for(const s of deck) per[s.id]={seen:0, correct:0};
+    return {totalSeen:0,totalCorrect:0,streak:0,per};
+  };
+  const load = ()=>{
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return freshStats();
+      const data = JSON.parse(raw);
+      if(!data.per) data.per={};
+      for(const s of deck) if(!data.per[s.id]) data.per[s.id]={seen:0,correct:0};
+      return data;
+    }catch{ return freshStats(); }
+  };
+  const state = { stats: load(), current:null, currentMode:"combo_to_spell", locked:false };
+  const save = ()=>localStorage.setItem(KEY, JSON.stringify(state.stats));
+
+  function renderCombo(combo, hideLabels){
+    const row = E("comboRow");
+    row.innerHTML="";
+    for(const el of combo){
+      const d=document.createElement("div");
+      d.className=`orb ${colorClass(el)}`;
+      d.title=el;
+      d.innerHTML=`<span>${hideLabels?shortLetter(el):el}</span>`;
+      row.appendChild(d);
+    }
+  }
+  function renderAffLabel(spell, hide){
+    const aff=E("affRow");
+    aff.innerHTML="";
+    if(hide) return;
+    const sig=spell.combo.slice().sort().join(" + ");
+    const tag=document.createElement("div");
+    tag.className="affLabel";
+    tag.innerHTML=`<span class="mono">${sig}</span>`;
+    aff.appendChild(tag);
+  }
+
+  function pickN(arr, n){
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a.slice(0,n);
+  }
+
+  function buildOptions(correctSpell){
+    const numChoices = E("fourChk").checked ? 4 : 3;
+    const pool = deck.filter(s=>s.id!==correctSpell.id);
+    const wrongs = pickN(pool, numChoices-1);
+    const options = [correctSpell, ...wrongs];
+    for(let i=options.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [options[i],options[j]]=[options[j],options[i]];
+    }
+    return options;
+  }
+
+  function chooseMode(){
+    const modeSel = E("modeSel").value;
+    if(modeSel==="mixed"){
+      return (Math.random()<0.5) ? "combo_to_spell" : "spell_to_effect";
+    }
+    return modeSel;
+  }
+
+  function setPrompt(mode){
+    const badge=E("modeBadge");
+    const prompt=E("prompt");
+    if(mode==="combo_to_spell"){
+      badge.textContent="Combination → Spell";
+      prompt.textContent="Which spell does this combination produce?";
+    }else{
+      badge.textContent="Spell → Effect";
+      prompt.textContent="What does this spell do? (Pick the best description.)";
+    }
+  }
+
+  function setFeedback(show, isGood, head, body){
+    const fb=E("feedback");
+    fb.classList.toggle("show", show);
+    fb.classList.toggle("good", show && isGood);
+    fb.classList.toggle("bad", show && !isGood);
+    E("feedbackHead").textContent=head||"";
+    E("feedbackBody").textContent=body||"";
+  }
+
+  function updateKPIs(){
+    const {totalSeen,totalCorrect,streak}=state.stats;
+    const acc=totalSeen ? Math.round((totalCorrect/totalSeen)*100) : 0;
+    E("kpiAcc").textContent=`${acc}%`;
+    E("kpiStreak").textContent=`${streak}`;
+    E("kpiSeen").textContent=`${totalSeen}`;
+  }
+
+  function renderScoreTable(){
+    const tb=E("scoreTable");
+    tb.innerHTML="";
+    const rows = deck.map(s=>{
+      const st=state.stats.per[s.id]||{seen:0,correct:0};
+      const acc=st.seen?(st.correct/st.seen):0;
+      return {spell:s, ...st, acc};
+    }).sort((a,b)=>{
+      if(a.seen===0 && b.seen===0) return a.spell.name.localeCompare(b.spell.name);
+      if(a.seen===0) return 1;
+      if(b.seen===0) return -1;
+      if(a.acc!==b.acc) return a.acc-b.acc;
+      return b.seen-a.seen;
+    });
+
+    for(const r of rows){
+      const tr=document.createElement("tr");
+      const sig=r.spell.combo.slice().sort().map(shortLetter).join("");
+      const accPct=r.seen?Math.round(r.acc*100):0;
+      tr.innerHTML=`
+        <td>${r.spell.name}<div class="tiny">${r.spell.blurb}</div></td>
+        <td class="mono">${sig}</td>
+        <td>${r.correct}</td>
+        <td>${r.seen}</td>
+        <td>${accPct}%</td>
+      `;
+      tb.appendChild(tr);
+    }
+  }
+
+  function weightedPick(){
+    const weighted=deck.map(s=>{
+      const st=state.stats.per[s.id]||{seen:0,correct:0};
+      const acc=st.seen?(st.correct/st.seen):0;
+      const weight = st.seen===0 ? 1.4 : (1.15-acc);
+      return {s, w: Math.max(0.25, weight)};
+    });
+    const sum=weighted.reduce((a,x)=>a+x.w,0);
+    let roll=Math.random()*sum;
+    for(const x of weighted){
+      roll-=x.w;
+      if(roll<=0) return x.s;
+    }
+    return weighted[0].s;
+  }
+
+  function renderQuestion(){
+    state.locked=false;
+    setFeedback(false,false,"","");
+    const hard = E("hardChk").checked;
+    setPrompt(state.currentMode);
+
+    renderCombo(state.current.combo, hard);
+    renderAffLabel(state.current, hard);
+
+    const options = buildOptions(state.current);
+    const ans = E("answers");
+    ans.innerHTML="";
+
+    for(const opt of options){
+      const btn=document.createElement("button");
+      btn.className="choice";
+      btn.type="button";
+      btn.dataset.id=opt.id;
+
+      if(state.currentMode==="combo_to_spell"){
+        btn.innerHTML = `<div style="font-weight:800">${opt.name}</div><small>${opt.blurb}</small>`;
+      }else{
+        btn.innerHTML = `<div style="font-weight:800">${opt.blurb}</div><small>${opt.desc}</small>`;
+      }
+
+      btn.addEventListener("click", ()=>grade(opt.id));
+      ans.appendChild(btn);
+    }
+  }
+
+  function lockChoices(){
+    state.locked=true;
+    [...document.querySelectorAll(".choice")].forEach(b=>b.disabled=true);
+  }
+
+  function grade(chosenId){
+    if(state.locked) return;
+    lockChoices();
+
+    const correctId=state.current.id;
+    const correct = chosenId===correctId;
+
+    state.stats.totalSeen += 1;
+    state.stats.per[correctId].seen += 1;
+
+    if(correct){
+      state.stats.totalCorrect += 1;
+      state.stats.per[correctId].correct += 1;
+      state.stats.streak += 1;
+    }else{
+      state.stats.streak = 0;
+    }
+    save();
+    updateKPIs();
+    renderScoreTable();
+
+    [...document.querySelectorAll(".choice")].forEach(b=>{
+      if(b.dataset.id===correctId) b.classList.add("correct");
+      if(b.dataset.id===chosenId && chosenId!==correctId) b.classList.add("wrong");
+    });
+
+    const s=state.current;
+    const comboSig=s.combo.slice().sort().join(" + ");
+    const head=correct ? "Correct." : "Not quite.";
+    const body=`Answer: ${s.name} — ${comboSig}. ${s.blurb}\n\nFull text: ${s.desc}`;
+    setFeedback(true, correct, head, body);
+  }
+
+  function newQuestion(){
+    state.currentMode = chooseMode();
+    state.current = weightedPick();
+    renderQuestion();
+  }
+
+  function start(){
+    updateKPIs();
+    renderScoreTable();
+
+    E("newBtn").addEventListener("click", newQuestion);
+    E("modeSel").addEventListener("change", ()=>{
+      state.currentMode = chooseMode();
+      renderQuestion();
+    });
+    E("hardChk").addEventListener("change", renderQuestion);
+    E("fourChk").addEventListener("change", renderQuestion);
+
+    E("revealBtn").addEventListener("click", newQuestion);
+    E("retryBtn").addEventListener("click", renderQuestion);
+
+    E("resetBtn").addEventListener("click", ()=>{
+      if(confirm("Reset all saved stats?")){
+        state.stats = freshStats();
+        save();
+        updateKPIs();
+        renderScoreTable();
+        newQuestion();
+      }
+    });
+
+    newQuestion();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
